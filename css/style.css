@@ -30,7 +30,7 @@
   --fs-md: 1.125rem;
   --fs-lg: 1.375rem;
   --fs-xl: 2.25rem;
-  --fs-hero: clamp(5rem, 24vw, 12rem);
+  --fs-hero: clamp(3.5rem, 15vw, 7.5rem);
   --lh-body: 1.75;
 
   /* 간격 */
@@ -519,7 +519,7 @@ ul {
 }
 
 .about__photo {
-  max-width: 20rem;
+  max-width: 15rem;
 }
 
 .about__photo img {
@@ -569,6 +569,56 @@ ul {
 .about__fact dt {
   font-weight: 700;
   color: var(--color-blue);
+}
+
+/* 자격증 */
+.certs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.certs__title {
+  font-size: var(--fs-lg);
+}
+
+.certs__groups {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.certs__group-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-blue);
+}
+
+.certs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.certs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--color-pink);
+}
+
+.certs__note {
+  padding: 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-on-blue);
+  background-color: var(--color-blue);
+  border-radius: 999px;
 }
 
 /* ---------- 9. Skills ---------- */
@@ -1081,11 +1131,15 @@ ul {
   }
 
   .about__grid {
-    grid-template-columns: 16rem 1fr;
+    grid-template-columns: 12rem 1fr;
     align-items: start;
   }
 
   .skills__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .certs__groups {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -1110,7 +1164,7 @@ ul {
   }
 
   .about__grid {
-    grid-template-columns: 20rem 1fr;
+    grid-template-columns: 15rem 1fr;
     gap: var(--space-16);
   }
 
