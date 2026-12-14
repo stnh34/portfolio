@@ -79,11 +79,7 @@ portfolio/
 ├── css/
 │   └── style.css           # 전체 스타일 (변수 → 기본 → 섹션별 → 태블릿 → 데스크톱 순서)
 ├── js/
-│   ├── theme.js            # 다크 모드 + localStorage + 시스템 설정 감지
-│   ├── navigation.js       # 햄버거 메뉴, 부드러운 스크롤, 네비 배경 변경, 스크롤 탑 버튼
-│   ├── animation.js        # 스크롤 애니메이션(Intersection Observer), 타이핑 효과
-│   ├── projects.js         # GitHub API 연동, 로딩/성공/에러/빈 상태, 언어별 필터
-│   └── form.js             # 문의 폼 유효성 검사, 전송(Formspree)
+│   └── app.js              # 모든 동작 (다크 모드, 네비, 애니메이션, GitHub API, 폼)
 ├── images/
 │   ├── profile.jpg         # 프로필 사진
 │   ├── favicon.svg         # 탭 아이콘
@@ -92,9 +88,18 @@ portfolio/
 └── README.md
 ```
 
-JavaScript는 기능별로 파일을 나누고, 모두 `<head>`에서 `defer`로 연결했어요.
-`defer`를 쓰면 HTML을 다 읽은 뒤 적힌 순서대로 실행되기 때문에 `querySelector`로 요소를 바로 찾을 수 있어요.
-각 파일은 `(() => { ... })();` 즉시 실행 함수로 감싸서 파일끼리 변수 이름이 겹치지 않게 했습니다.
+- **HTML · CSS · JS 분리**: 구조는 `index.html`, 모양은 `css/style.css`, 동작은 `js/app.js` 한 파일에 담았어요.
+- `js/app.js`는 `<head>`에서 **`defer`**로 연결했어요. HTML을 끝까지 읽은 다음 실행되기 때문에 `querySelector`로 요소를 바로 찾을 수 있어요.
+- `app.js` 안은 기능별 **init 함수 5개**로 나눴고, 맨 아래에서 차례로 실행해요. 함수로 감싸서 기능끼리 변수 이름(`state` 등)이 섞이지 않아요.
+
+| `app.js` 안의 구역 | 하는 일 |
+| --- | --- |
+| 1. `initTheme()` | 다크 모드 토글, localStorage 저장, 시스템 설정 감지 |
+| 2. `initNavigation()` | 햄버거 메뉴, 부드러운 스크롤, 네비 배경 변경(60px), 스크롤 탑 버튼(300px) |
+| 3. `initAnimations()` | 스크롤 애니메이션(Intersection Observer, 0.2), 타이핑 효과 |
+| 4. `initProjects()` | GitHub API 호출, 로딩·성공·빈·에러 상태, 재시도, 언어별 필터 |
+| 5. `initContactForm()` | 문의 폼 검증, 에러 메시지, 성공 메시지, Formspree 전송 |
+| 6. 실행 | 위 다섯 함수를 순서대로 호출 (다크 모드를 가장 먼저) |
 
 ---
 
@@ -112,7 +117,7 @@ JavaScript는 기능별로 파일을 나누고, 모두 `<head>`에서 `defer`로
 
 ### 프로젝트 기본 구성
 - [x] `index.html`, `css/`, `js/`, `images/` 역할 분리
-- [x] 외부 스타일시트(`css/style.css`)와 JavaScript 파일을 HTML에 연결
+- [x] 외부 스타일시트(`css/style.css`)와 JavaScript 파일(`js/app.js`)을 HTML에 연결
 - [x] VS Code + Live Server 개발 환경 (`.vscode/extensions.json`에 Live Server 권장 등록)
 
 ### HTML 구조 (시맨틱 마크업)
@@ -124,16 +129,16 @@ JavaScript는 기능별로 파일을 나누고, 모두 `<head>`에서 `defer`로
 
 ### CSS 스타일링
 - [x] 외부 스타일시트 `css/style.css`
-- [x] `:root`에 색상·폰트·간격 변수 정의
+- [x] `:root`에 색상·폰트·간격·그림자 변수 정의
 - [x] `[data-theme="dark"]`에 다크 모드 변수 별도 정의
 - [x] 네비게이션: Flexbox (로고 왼쪽, 메뉴 오른쪽)
 - [x] Projects 카드: Grid `repeat(auto-fit, minmax(min(260px, 100%), 1fr))`
-- [x] 모바일 퍼스트 작성, 브레이크포인트 768px(태블릿) · 1024px(데스크톱)
+- [x] 모바일 퍼스트 작성, 브레이크포인트 768px(태블릿) · 1024px(데스크톱) — [반응형 설계](#반응형-설계-모바일-퍼스트) 참고
 - [x] 모바일(767px 이하)에서 메뉴가 숨겨지고 햄버거 버튼 표시
 - [x] 버튼·카드 hover 효과 + transition, 카드 box-shadow
 
 ### JavaScript 기초
-- [x] 모든 JS 파일 `defer`로 연결
+- [x] `js/app.js`를 `defer`로 연결
 - [x] `var` 없이 `const`, `let`만 사용
 - [x] HTML에 `onclick` 없이 `addEventListener`로 이벤트 연결
 - [x] `querySelector`, `querySelectorAll`로 요소 선택
@@ -147,7 +152,7 @@ JavaScript는 기능별로 파일을 나누고, 모두 `<head>`에서 `defer`로
 - [x] 부드러운 스크롤 — 메뉴 클릭 시 해당 섹션으로 부드럽게 이동
 - [x] 스크롤 탑 버튼 — **300px** 이상에서 나타나고 클릭 시 맨 위로 이동
 - [x] 네비게이션 스타일 변경 — **60px** 이상에서 배경색 변경
-- [x] 다크 모드 — 토글로 전환, `localStorage`에 저장되어 새로고침 후에도 유지
+- [x] 다크 모드 — 토글로 전환(`data-theme` 속성 + `classList.toggle('dark-mode')`), `localStorage`에 저장되어 새로고침 후에도 유지
 - [x] 스크롤 애니메이션 — Intersection Observer, threshold **0.2**
 
 ### 폼 UX
@@ -189,10 +194,94 @@ JavaScript는 기능별로 파일을 나누고, 모두 `<head>`에서 `defer`로
 
 | 항목 | 값 | 위치 |
 | --- | --- | --- |
-| 스크롤 탑 버튼이 나타나는 스크롤 위치 | **300px** | `js/navigation.js` → `SCROLL_TOP_THRESHOLD` |
-| 네비게이션 배경이 바뀌는 스크롤 위치 | **60px** | `js/navigation.js` → `NAV_SCROLL_THRESHOLD` |
-| Intersection Observer 임계값 | **0.2** (요소가 20% 보이면 애니메이션) | `js/animation.js` → `REVEAL_THRESHOLD` |
+| 스크롤 탑 버튼이 나타나는 스크롤 위치 | **300px** | `js/app.js` → `initNavigation()`의 `SCROLL_TOP_THRESHOLD` |
+| 네비게이션 배경이 바뀌는 스크롤 위치 | **60px** | `js/app.js` → `initNavigation()`의 `NAV_SCROLL_THRESHOLD` |
+| Intersection Observer 임계값 | **0.2** (요소가 20% 보이면 애니메이션) | `js/app.js` → `initAnimations()`의 `REVEAL_THRESHOLD` |
 | 브레이크포인트 | **768px**(태블릿), **1024px**(데스크톱) | `css/style.css` 15·16번 영역 |
+
+---
+
+## 반응형 설계: 모바일 퍼스트
+
+`<meta name="viewport" content="width=device-width, initial-scale=1.0">`로 기기 폭을 기준으로 잡고, CSS의 **기본 스타일은 가장 좁은 휴대폰 화면**에 맞춰 썼어요. 화면이 넓어질 때만 `@media (min-width: 768px)`, `@media (min-width: 1024px)`로 규칙을 **덧붙입니다**.
+
+### 왜 모바일 퍼스트로 했나
+
+| 이유 | 설명 |
+| --- | --- |
+| **점진적 향상** | 좁은 화면에서 꼭 필요한 1열 레이아웃을 먼저 완성하고, 넓어질 때 열·간격을 "더해요". 데스크톱 레이아웃을 만들고 모바일에서 하나씩 "빼는" 것보다 덮어쓰는 코드가 적어요. |
+| **성능** | 휴대폰은 기본 스타일만 쓰고 `min-width` 규칙은 적용하지 않아요. 데스크톱용 규칙을 다시 덮어쓰는 계산이 휴대폰에서 일어나지 않아요. |
+| **진입점 단순화** | 기본(모바일) 한 가지에 768px, 1024px 두 단계만 덧붙여요. "이 화면 폭에서는 어떤 규칙이 적용되나?"를 CSS를 위에서 아래로 읽으면 바로 알 수 있어요. |
+| **내용 우선** | 좁은 화면부터 설계하면 꼭 보여야 하는 내용(이름, 소개, 프로젝트, 연락 방법)부터 정하게 돼요. |
+
+### 구간별 레이아웃 변화
+
+| 영역 | 기본 (~767px, 휴대폰) | 768px~ (태블릿) | 1024px~ (데스크톱) |
+| --- | --- | --- | --- |
+| 네비게이션 | 로고 + 다크 모드 + **햄버거**, 메뉴는 펼침 패널 | 햄버거 숨김, **메뉴 가로 배치** | 같음 |
+| About | 사진 위, 글 아래 **1열** | 사진 12rem \| 글 **2열** | 사진 15rem \| 글, 간격 넓힘 |
+| Skills | **1열** | **2열** | **3열** |
+| 자격증 묶음 | 1열 | 2열 | 2열 |
+| Projects 카드 | `auto-fit` + `minmax(260px)`로 폭에 따라 **자동 1 → 2 → 3열** (미디어 쿼리 없이) | ← | ← |
+| Contact | 안내 위, 폼 아래 1열 | 1열 | 안내 \| 폼 **2열** |
+| Footer | 저작권·링크 세로 | 가로 양 끝 정렬 | 같음 |
+| 여백 | 섹션 위아래 4rem, 좌우 1.25rem | 6rem, 좌우 2rem, 제목 크게 | 같음 |
+
+> 768px은 휴대폰을 가로로 돌리거나 태블릿을 세웠을 때부터 메뉴 네 개가 한 줄에 들어가는 폭이고, 1024px은 기술 카드 세 개와 폼 2열이 답답하지 않게 들어가는 폭이라 이 두 값을 골랐어요.
+
+---
+
+## Flexbox와 Grid: 어디에 무엇을 썼나
+
+기준은 **"한 줄로 흐르면 Flexbox(1차원), 행과 열의 칸이 있으면 Grid(2차원)"** 예요.
+
+| 영역 | 선택 | 선택 근거 |
+| --- | --- | --- |
+| 네비게이션 | Flexbox | 로고·메뉴·버튼이 한 줄. `justify-content: space-between` 하나로 양 끝 정렬 |
+| Hero 버튼 묶음 | Flexbox | 버튼 두 개를 한 줄로, 좁으면 `flex-wrap`으로 줄바꿈 |
+| 기술 칩 · 자격증 칩 | Flexbox | 개수가 제각각인 칩을 한 줄씩 흘려 놓고 넘치면 다음 줄로 |
+| 카드 안 링크, Footer | Flexbox | 짧은 항목 몇 개를 가로로 나열 |
+| Projects 카드 목록 | Grid | 카드 크기를 맞춘 행·열 칸. `auto-fit` + `minmax`로 열 수 자동 조절 |
+| About | Grid | 사진 칸(고정 폭) \| 글 칸(나머지) 두 칸 |
+| Skills | Grid | 1열 → 2열 → 3열로 칸 수만 바꾸면 됨 |
+| Contact | Grid | 안내 \| 폼 두 칸, 폼 칸을 더 넓게(`1fr 1.4fr`) |
+
+---
+
+## CSS 변수 활용
+
+`:root`에 디자인 값을 이름 붙여 모으고, 다크 모드에서는 `[data-theme="dark"]`에서 **같은 이름의 값만** 바꿔요.
+
+| 종류 | 변수 예시 | 쓰는 곳 |
+| --- | --- | --- |
+| 색상 | `--color-paper`, `--color-ink`, `--color-blue`, `--color-pink` | 배경, 글자, 버튼, 그림자 색 (다크 모드에서 값 교체) |
+| 폰트 · 글자 크기 | `--font-display`, `--font-body`, `--fs-sm` ~ `--fs-hero` | 제목·본문 글꼴, 글자 크기 단계 |
+| 간격 | `--space-1` ~ `--space-24`, `--gutter` | 모든 padding·margin·gap |
+| 레이아웃 | `--container`, `--header-height`, `--radius` | 본문 최대 폭, 고정 헤더 높이, 모서리 둥글기 |
+| 그림자 | `--shadow-print`, `--shadow-print-hover`, `--shadow-header` | 카드·폼의 판화 그림자, hover 그림자, 스크롤된 헤더 |
+| 움직임 | `--transition` | 버튼·카드·메뉴의 전환 속도 |
+
+브레이크포인트에서는 `--gutter`, `--header-height`, `--fs-xl` 같은 변수 값만 바꿔서, 그 변수를 쓰는 모든 곳이 한 번에 바뀌게 했어요.
+
+---
+
+## 인터랙션: 트리거 → 결과
+
+| 기능 | 트리거 (이벤트) | 결과 (화면 변화) |
+| --- | --- | --- |
+| 햄버거 메뉴 | 햄버거 버튼 `click` | 메뉴와 버튼에 `.active` 토글 → 메뉴 펼침/접힘, 버튼이 X 모양으로 |
+| 메뉴 닫기 | 메뉴 링크 클릭, `Esc` 키(`keydown`), 화면이 768px 이상으로 넓어짐(`resize`) | 열린 메뉴가 닫힘 |
+| 부드러운 스크롤 | `#`으로 시작하는 링크 `click` | `preventDefault()`로 순간 이동을 막고 `scrollIntoView({ behavior: 'smooth' })`로 이동, 주소창 해시 갱신 |
+| 네비 배경 변경 | `scroll`, 위치 **60px 이상** | 헤더에 `.scrolled` 추가 → 배경색·그림자 생김 (60px 미만이면 제거) |
+| 스크롤 탑 버튼 | `scroll`, 위치 **300px 이상** | 버튼에 `.visible` 추가 → 나타남. 버튼 `click` 시 맨 위로 부드럽게 이동 |
+| 다크 모드 | 토글 버튼 `click` / 시스템 테마 변경(`change`) | `data-theme` 속성과 `.dark-mode` 클래스 변경 → 전체 색상·아이콘 전환, localStorage 저장 |
+| 스크롤 애니메이션 | 요소가 화면에 **20% 이상** 보임 (Intersection Observer) | `.is-visible` 추가 → 제목은 분홍 그림자가 제자리로 들어오고, 내용은 살짝 아래에서 떠오름. 한 번 나타나면 관찰 해제 |
+| 타이핑 효과 | 페이지 로드 (타이머) | Hero 문구를 한 글자씩 쓰고 지우며 세 문장 순환 |
+| 언어 필터 | 필터 버튼 `click` | 그 언어 카드만 다시 그림, 눌린 버튼 표시 |
+| 다시 시도 | 에러 화면의 버튼 `click` | 다시 로딩 상태로 → API 재요청 |
+| 폼 | `input`, `focusout`, `submit` | 아래 [폼 피드백 규칙](#폼-피드백-규칙) 참고 |
+
+움직임을 줄이는 운영체제 설정(`prefers-reduced-motion`)이 켜져 있으면 애니메이션·타이핑 효과·부드러운 스크롤을 끄고 바로 보여 줘요.
 
 ---
 
@@ -213,16 +302,127 @@ const setState = (nextState) => {    // ② 상태 변경: 상태를 바꾸고 �
 button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상태 변경
 ```
 
-이벤트 핸들러는 DOM을 직접 건드리지 않고 **상태만 바꿉니다**. 화면은 `render()`만 바꿔요.
-그래서 "화면이 왜 이렇게 보이지?"가 궁금하면 상태 객체만 보면 됩니다. 이게 React의 `useState` + 렌더링과 같은 구조예요.
+### setState와 render를 나눈 이유
 
-| # | 이벤트 | 상태 변경 | 화면 업데이트 | 파일 |
-| --- | --- | --- | --- | --- |
-| 1 | 다크 모드 토글 클릭 | `themeState.theme`: `'light'` ↔ `'dark'` | `<html data-theme>` 변경 → CSS 변수가 바뀌어 전체 색상 변경, 아이콘·`aria-label` 변경 | `theme.js` |
-| 2 | 페이지 로드 / 다시 시도 클릭 | `projectsState.status`: `'loading'` → `'success'` · `'empty'` · `'error'` | 스피너 / 카드 리스트 / 빈 상태 / 에러 메시지 + 재시도 버튼 | `projects.js` |
-| 3 | 폼 입력(`input`) · 칸 벗어남(`focusout`) · 제출(`submit`) | `formState.values`, `errors`, `touched`, `status` | 필드 아래 에러 메시지 표시/숨김, 빨간 테두리, 버튼 "보내는 중...", 성공 메시지 | `form.js` |
-| 4 | 언어 필터 버튼 클릭 | `projectsState.filter`: `'all'` → `'Python'` 등 | 해당 언어 카드만 다시 그리고 버튼 눌림 표시 | `projects.js` |
-| 5 | 햄버거 버튼 클릭 | `menuState.isOpen`: `true` ↔ `false` | 메뉴·버튼에 `.active` 토글, `aria-expanded` 변경 | `navigation.js` |
+- **화면을 바꾸는 곳이 한 군데뿐이에요.** 이벤트 핸들러는 DOM을 직접 건드리지 않고 상태만 바꿔요. 예를 들어 메뉴는 링크 클릭·Esc·화면 넓힘 세 곳에서 닫히는데, 셋 다 `setMenuOpen(false)`만 부르고 실제 클래스·`aria-expanded` 변경은 `renderMenu()` 한 곳에서 해요. 한 곳을 빠뜨려서 화면이 어긋나는 일이 없어요.
+- **화면이 왜 이렇게 보이는지 상태만 보면 알아요.** 디버깅할 때 상태 객체 하나만 확인하면 돼요.
+- **새 객체로 바꿔요.** `{ ...state, ...nextState }`로 이전 상태를 직접 고치지 않고 바뀐 부분만 덮어쓴 새 객체를 만들어요. React의 `setState`도 같은 방식이에요.
+- **단점도 있어요.** `render()`가 매번 해당 영역을 통째로 다시 그려서, 항목이 아주 많아지면 느려질 수 있어요. 이 사이트는 카드가 몇 개라 문제없고, React는 바뀐 부분만 찾아서 고치는 일을 자동으로 해 줘요.
+
+### 흐름 5개 한눈에 보기
+
+| # | 이벤트 | 상태 변경 | 화면 업데이트 |
+| --- | --- | --- | --- |
+| 1 | 다크 모드 토글 클릭 | `themeState.theme`: `'light'` ↔ `'dark'` | `data-theme` 속성 + `.dark-mode` 클래스 → 전체 색상, 아이콘, 버튼 `.active` |
+| 2 | 페이지 로드 / 다시 시도 클릭 | `projectsState.status`: `'loading'` → `'success'` · `'empty'` · `'error'` | 스피너 / 카드 리스트 / 빈 상태 / 에러 메시지 + 재시도 버튼 |
+| 3 | 폼 입력(`input`) · 칸 벗어남(`focusout`) · 제출(`submit`) | `formState.values`, `errors`, `touched`, `status` | 필드 아래 에러 메시지 표시/숨김, 빨간 테두리, 버튼 "보내는 중...", 성공 메시지 |
+| 4 | 언어 필터 버튼 클릭 | `projectsState.filter`: `'all'` → `'Python'` 등 | 해당 언어 카드만 다시 그리고 버튼 눌림 표시 |
+| 5 | 햄버거 버튼 클릭 | `menuState.isOpen`: `true` ↔ `false` | 메뉴·버튼 `.active` 토글, `aria-expanded` 변경 |
+
+### 상태 전이 자세히
+
+**다크 모드** (`themeState.theme`)
+
+```
+처음 방문: localStorage 값 → 없으면 시스템 설정(prefers-color-scheme)
+light ──[토글 클릭]──▶ dark ──[토글 클릭]──▶ light      (클릭할 때마다 localStorage 저장)
+(저장된 값이 없을 때만) 시스템 테마 변경 ──▶ 시스템과 같은 값
+```
+
+**Projects** (`projectsState.status`)
+
+```
+          ┌──▶ success  (내 저장소 1개 이상)  ──[필터 클릭]──▶ success (filter만 변경)
+loading ──┼──▶ empty    (응답은 정상인데, 포크를 뺀 내 저장소가 0개)
+          └──▶ error    (403/429, 404, 그 밖의 서버 오류, 네트워크 끊김)
+error ──[다시 시도 클릭]──▶ loading
+```
+
+| 상태 | 들어가는 조건 | 화면 | 빠져나오는 방법 |
+| --- | --- | --- | --- |
+| `loading` | 페이지를 열 때, 다시 시도를 누를 때 | 스피너 + "로딩 중..." | 응답이 오면 자동으로 다음 상태 |
+| `success` | 응답이 정상이고 포크를 뺀 저장소가 1개 이상 | 언어 필터 + 카드 리스트 | 필터 클릭 시 `filter`만 바뀌고 계속 success |
+| `empty` | 응답은 정상(200)인데 보여 줄 저장소가 0개 | "표시할 프로젝트가 없습니다." | 실패가 아니라서 재시도 버튼은 두지 않았어요. 저장소를 만든 뒤 새로고침하면 다시 loading부터 시작 |
+| `error` | 아래 [오류 처리](#api-오류-처리)의 경우 | "프로젝트를 불러올 수 없습니다." + 이유 + 다시 시도 버튼 | 다시 시도 → loading |
+
+**문의 폼** (`formState.status`)
+
+```
+idle ──[빈칸·잘못된 이메일로 제출]──▶ invalid ──[고쳐서 입력]──▶ idle
+idle ──[올바르게 제출]──▶ sending ──▶ success (폼 비움) ──[다시 입력]──▶ idle
+                               └──▶ failed  (Formspree 응답 오류)
+```
+
+**햄버거 메뉴** (`menuState.isOpen`)
+
+```
+false ──[햄버거 클릭]──▶ true ──[햄버거 클릭 / 메뉴 링크 클릭 / Esc / 768px 이상으로 넓어짐]──▶ false
+```
+
+---
+
+## 폼 피드백 규칙
+
+입력하는 도중에 빨간 글씨가 먼저 뜨면 불편해서, 언제 에러를 보여 줄지 규칙을 정했어요.
+
+| 시점 | 하는 일 |
+| --- | --- |
+| 처음 입력하는 동안 (`input`) | 값과 에러를 계속 다시 계산하지만, **아직 건드리지 않은 칸은 에러를 숨겨요** |
+| 칸을 벗어날 때 (`focusout`) | 그 칸을 "건드림(touched)"으로 표시 → 그 칸의 에러가 있으면 칸 바로 아래에 표시 |
+| 건드린 칸을 다시 고칠 때 (`input`) | 글자를 칠 때마다 바로 다시 검사 → 맞게 고치는 순간 에러와 빨간 테두리가 사라짐 |
+| 제출 (`submit`) | `preventDefault()`로 새로고침을 막고, 세 칸을 모두 "건드림"으로 바꿔 에러를 한꺼번에 표시. 첫 번째 틀린 칸으로 커서 이동 |
+| 제출 성공 | 폼을 비우고 에러·touched를 모두 초기화, 성공 메시지 표시. 다시 입력을 시작하면 성공 메시지는 사라짐 |
+
+검사 규칙: 이름·메시지는 공백만 있으면 빈 칸으로 봐요(`trim()`). 이메일은 비어 있으면 "이메일을 입력해 주세요.", 형식이 틀리면 "이메일 형식이 올바르지 않아요. 예: name@example.com"이라고 알려 줘요.
+
+---
+
+## 데이터 변환 단계: API 응답 → 카드
+
+`initProjects()` 안에서 단계마다 맡은 일을 나눴어요.
+
+| 단계 | 코드 | 책임 |
+| --- | --- | --- |
+| 1. 가져오기 | `await fetch(API_URL)` → `await response.json()` | 서버에서 저장소 배열을 받아 옴 |
+| 2. 거르기 (`filter`) | `data.filter(({ fork }) => !fork)` | 포크한 저장소를 빼고 내가 만든 것만 상태(`repos`)에 저장 |
+| 3. 선택 필터 (`filter`) | `repos.filter((repo) => getLanguage(repo) === filter)` | 화면에 보여 줄 것만 고름. 원본 `repos`는 그대로 둠 |
+| 4. 카드 만들기 (`map`) | `visibleRepos.map(createCardHTML)` | 저장소 하나 → 카드 HTML 하나. `createCardHTML`은 구조분해로 필요한 값만 꺼내 템플릿 리터럴에 채우는 일만 함 |
+| 5. 화면에 넣기 | `grid.innerHTML = ....join('')` | `renderProjects()`만 DOM을 바꿈 |
+
+API에서 받은 글자는 `escapeHTML()`로 `< > & " '`를 안전한 글자로 바꾼 뒤 `innerHTML`에 넣어요.
+
+---
+
+## API 오류 처리
+
+`fetch`는 403·404 같은 응답도 "응답을 받았다"고 보고 에러를 던지지 않아요. 그래서 `response.status`와 `response.ok`를 직접 확인해서 `throw` 했어요.
+
+| 경우 | 확인 방법 | 화면에 보이는 이유 |
+| --- | --- | --- |
+| 요청 한도 초과 | `status === 403` 또는 `429` | "GitHub API 요청 한도(시간당 60회)를 넘었어요. (응답 헤더 `X-RateLimit-Reset`으로 계산한 시각) 이후에 다시 시도해 주세요." |
+| 사용자 없음 | `status === 404` | "GitHub 사용자 'stnh34'을(를) 찾을 수 없어요." |
+| 그 밖의 서버 오류 | `!response.ok` (500 등) | "GitHub 서버가 응답하지 않아요. (오류 코드 ○○○)" |
+| 네트워크 끊김 | `fetch`가 `TypeError`를 던짐 | "네트워크 연결을 확인한 뒤 다시 시도해 주세요." |
+
+네 경우 모두 `catch`에서 `status: 'error'`로 바꾸고, "프로젝트를 불러올 수 없습니다." 아래에 이유와 **다시 시도** 버튼을 보여 줘요. 응답은 정상인데 저장소가 없을 때는 실패가 아니라 `empty` 상태예요.
+
+---
+
+## 이벤트 위임: 나중에 생기는 버튼 처리
+
+"다시 시도" 버튼과 언어 필터 버튼은 처음 HTML에는 없고, 데이터를 받은 뒤 `innerHTML`로 **새로 만들어지는** 버튼이에요.
+
+- 버튼마다 `addEventListener`를 붙이면, 다시 그릴 때마다 버튼이 새로 생겨서 매번 다시 등록해야 해요. 깜빡하면 버튼이 동작하지 않고, 남아 있는 요소에 중복으로 등록하면 한 번 클릭에 두 번 실행될 수도 있어요.
+- 그래서 **항상 그대로 있는 부모**(`#projects-status`, `#project-filters`)에 **처음 한 번만** 등록했어요. 버튼을 누르면 클릭 이벤트가 부모까지 올라오고(버블링), 부모에서 `event.target.closest('[data-action="retry"]')`, `closest('[data-filter]')`로 어떤 버튼이 눌렸는지 확인해요.
+- 덕분에 필터를 몇 번 바꿔 다시 그려도 리스너는 부모에 1개씩만 있어요.
+
+```js
+filterBar.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;                       // 버튼 사이 빈 곳을 누른 경우
+  setProjectsState({ filter: button.dataset.filter });
+});
+```
 
 ---
 
@@ -232,7 +432,20 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
 `div`만 쓰면 브라우저·검색엔진·스크린 리더가 "이 영역이 무엇인지" 알 수 없어요.
 `header`(사이트 머리), `nav`(이동 메뉴), `main`(본문, 페이지에 하나), `section`(제목이 있는 주제 묶음), `article`(혼자 떼어 내도 뜻이 통하는 콘텐츠), `footer`(사이트 꼬리)를 쓰면 구조 자체가 의미를 가집니다.
 
-제가 정한 기준은 이래요.
+각 태그가 스크린 리더 사용자에게 주는 이점이에요. 스크린 리더는 이 태그들을 "랜드마크"로 읽어서, 페이지를 처음부터 다 듣지 않고 원하는 곳으로 바로 건너뛸 수 있게 해 줘요.
+
+| 태그 | 스크린 리더에서 | 이 사이트에서 |
+| --- | --- | --- |
+| `header` | "배너" 영역으로 알려 줌 | 로고·메뉴가 있는 맨 위 |
+| `nav` (+ `aria-label="주요 메뉴"`) | "주요 메뉴 탐색" 영역으로 바로 이동 | 소개 · 기술 · 프로젝트 · 연락하기 링크 |
+| `main` | "본문"으로 바로 이동. "본문으로 건너뛰기" 링크도 `#main`을 가리킴 | Hero부터 Contact까지 |
+| `section` (+ `aria-labelledby`) | 섹션 제목(h2)을 이름으로 읽어 줌 | 소개, 기술 스택, 프로젝트, 연락하기 |
+| `article` | 독립된 항목 하나로 읽어 줌 | 프로젝트 카드, 기술 묶음 |
+| `footer` | "콘텐츠 정보" 영역으로 알려 줌 | 저작권, 소셜 링크 |
+| `h1`~`h3` | 제목 목록만 모아 듣고 이동 가능 | h1 이름 → h2 섹션 → h3 카드 |
+| `label for` / `alt` | 입력칸 이름, 사진 설명을 읽어 줌 | "이름", "이메일", 프로필 사진 설명 |
+
+제가 정한 구조 기준은 이래요.
 - 페이지 전체에 한 번 나오는 영역 → `header`, `main`, `footer`
 - 메뉴 링크 묶음 → `nav` 안의 `ul > li > a`
 - 네비게이션에서 이동할 수 있는 큰 주제 → `section` + `id` + `h2` 제목 (`aria-labelledby`로 제목과 연결)
@@ -242,11 +455,9 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
 
 ### 2. Flexbox와 Grid의 차이, 언제 무엇을 쓰는가
 - **Flexbox는 1차원**(한 줄) 배치예요. 가로 또는 세로 한 방향으로 늘어놓고 간격과 정렬을 맞출 때 씁니다.
-  → 네비게이션(로고 ↔ 메뉴 ↔ 버튼), 버튼 묶음, 기술 칩, 카드 안 링크, 푸터
 - **Grid는 2차원**(행과 열) 배치예요. 칸을 먼저 나누고 그 칸에 요소를 넣을 때 씁니다.
-  → 프로젝트 카드 목록, About(사진 | 글), Skills 3열, Contact(안내 | 폼)
 - Projects는 `repeat(auto-fit, minmax(min(260px, 100%), 1fr))`로 만들어서 미디어 쿼리 없이도 화면 폭에 따라 1열 → 2열 → 3열로 자동으로 바뀌어요.
-- 기준: **"한 줄로 흐르는가?" → Flexbox, "표처럼 칸이 있는가?" → Grid**
+- 기준: **"한 줄로 흐르는가?" → Flexbox, "표처럼 칸이 있는가?" → Grid**. 영역별 선택 근거는 [Flexbox와 Grid: 어디에 무엇을 썼나](#flexbox와-grid-어디에-무엇을-썼나) 표에 있어요.
 
 ### 3. querySelector → addEventListener 흐름
 1. `document.querySelector('#hamburger')`로 CSS 선택자를 써서 요소를 찾아 변수에 담고
@@ -254,7 +465,7 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
 3. 사용자가 클릭할 때 브라우저가 `event` 객체와 함께 handler를 호출합니다.
 
 여러 개는 `querySelectorAll`로 받아 `forEach`로 각각 등록했고(메뉴 앵커 링크),
-나중에 생기는 요소(재시도 버튼, 필터 버튼)는 부모에 한 번만 등록하고 `event.target.closest()`로 누가 눌렸는지 확인하는 **이벤트 위임**을 썼어요.
+나중에 생기는 요소(재시도 버튼, 필터 버튼)는 부모에 한 번만 등록하고 `event.target.closest()`로 누가 눌렸는지 확인하는 **이벤트 위임**을 썼어요. ([이벤트 위임](#이벤트-위임-나중에-생기는-버튼-처리) 참고)
 
 ### 4. 화살표 함수, 구조분해 할당, map/filter
 - **화살표 함수** `(x) => x * 2`: 짧게 쓸 수 있어 콜백에 잘 맞아요. `map((repo) => ...)`, `addEventListener('click', () => ...)`
@@ -266,7 +477,7 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
   ```
 - **map**: 배열의 각 항목을 다른 모양으로 바꿔 새 배열을 만들어요. 저장소 객체 배열 → 카드 HTML 문자열 배열 → `join('')` → `innerHTML`
 - **filter**: 조건에 맞는 항목만 남긴 새 배열을 만들어요. 포크 저장소 빼기, 선택한 언어만 남기기
-- 둘 다 원래 배열을 바꾸지 않아서, 필터를 바꿔도 원본 `repos`는 그대로 남아 있어요.
+- 둘 다 원래 배열을 바꾸지 않아서, 필터를 바꿔도 원본 `repos`는 그대로 남아 있어요. 단계별 책임은 [데이터 변환 단계](#데이터-변환-단계-api-응답--카드) 참고.
 
 ### 5. fetch + async/await, 로딩·성공·실패 UI
 ```js
@@ -284,16 +495,14 @@ const loadProjects = async () => {
   }
 };
 ```
-- `fetch`는 404·403 같은 응답에도 에러를 던지지 않아서 `response.ok`와 `status`를 직접 확인해 `throw` 했어요.
-- 인터넷이 끊기면 `fetch`가 `TypeError`를 던지므로 "네트워크 연결을 확인해 주세요"로 바꿔 보여 줘요.
-- 403이면 응답 헤더 `X-RateLimit-Reset`을 읽어 "몇 시 이후에 다시 시도"를 안내해요.
+- `fetch`는 404·403 같은 응답에도 에러를 던지지 않아서 `response.ok`와 `status`를 직접 확인해 `throw` 했어요. 경우별 메시지는 [API 오류 처리](#api-오류-처리) 표에 있어요.
 - "다시 시도" 버튼은 `loadProjects()`를 다시 부를 뿐이에요. 상태가 다시 `loading`이 되면서 화면도 따라 바뀌어요.
 
 ### 6. 하나의 기능 = 이벤트 → 상태 변경 → DOM 업데이트
 다크 모드를 예로 들면,
 1. **이벤트**: 토글 버튼 `click`
 2. **상태 변경**: `setTheme('dark')` → `themeState = { theme: 'dark' }`, `localStorage`에도 저장
-3. **DOM 업데이트**: `renderTheme()`이 `<html data-theme="dark">`로 바꾸면 CSS의 `[data-theme="dark"]` 변수가 적용되어 페이지 전체 색이 바뀜
+3. **DOM 업데이트**: `renderTheme()`이 `<html data-theme="dark">`로 바꾸면 CSS의 `[data-theme="dark"]` 변수가 적용되어 페이지 전체 색이 바뀌고, `classList.toggle('dark-mode', true)`로 아이콘이 해 모양으로, 토글 버튼에는 `.active`가 붙음
 
 React에서는 3번을 React가 대신 해 줘요. `const [theme, setTheme] = useState('light')`에서 `setTheme`를 부르면 React가 컴포넌트를 다시 그립니다.
 이 미션에서는 그 "다시 그리기"를 `render` 함수로 직접 만들어 본 셈이에요.
@@ -306,7 +515,7 @@ React에서는 3번을 React가 대신 해 줘요. `const [theme, setTheme] = us
 
 1. https://formspree.io 에 가입하고 **New Form**을 만듭니다. 받을 이메일은 `onecandy25@gmail.com`.
 2. 만들어진 폼 주소 `https://formspree.io/f/xxxxxxxx`에서 `xxxxxxxx` 부분을 복사합니다.
-3. `js/form.js` 맨 위의 `const FORMSPREE_ID = '';`를 `const FORMSPREE_ID = 'xxxxxxxx';`로 바꾸고 커밋·푸시합니다.
+3. `js/app.js`의 `initContactForm()` 맨 위 `const FORMSPREE_ID = '';`를 `const FORMSPREE_ID = 'xxxxxxxx';`로 바꾸고 커밋·푸시합니다.
 4. 처음 제출하면 Formspree가 확인 메일을 보내요. 메일의 확인 버튼을 누르면 그 뒤부터 메일이 옵니다.
 
 ---
@@ -323,7 +532,7 @@ React에서는 3번을 React가 대신 해 줘요. `const [theme, setTheme] = us
 ## 코드 규칙 확인
 
 - `var` 0개, HTML `onclick` 0개, 인라인 `style="..."` 0개
-- 모든 JS는 `defer`
+- JS는 `js/app.js` 하나를 `defer`로 연결
 - API에서 받은 글자는 `escapeHTML`로 바꾼 뒤 `innerHTML`에 넣어 HTML이 섞여 들어오지 않게 함
 
 ## 접근성

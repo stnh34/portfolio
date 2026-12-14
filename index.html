@@ -17,12 +17,8 @@
   <!-- 외부 스타일시트 -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- JavaScript는 모두 defer로 연결: HTML을 다 읽은 뒤, 적힌 순서대로 실행된다 -->
-  <script src="js/theme.js" defer></script>
-  <script src="js/navigation.js" defer></script>
-  <script src="js/animation.js" defer></script>
-  <script src="js/projects.js" defer></script>
-  <script src="js/form.js" defer></script>
+  <!-- JavaScript: defer로 연결해 HTML을 다 읽은 뒤 실행된다 -->
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -189,7 +185,7 @@
         <h2 class="section__title reveal" id="projects-title">프로젝트</h2>
         <p class="section__lead">GitHub 저장소에서 바로 불러온 목록이에요.</p>
 
-        <!-- 언어별 필터 버튼: projects.js가 데이터를 받은 뒤 채운다 -->
+        <!-- 언어별 필터 버튼: app.js(initProjects)가 데이터를 받은 뒤 채운다 -->
         <div class="filters" id="project-filters" role="group" aria-label="언어별 프로젝트 필터" hidden></div>
 
         <!-- 로딩 / 에러 / 빈 상태 메시지가 표시되는 자리 -->
