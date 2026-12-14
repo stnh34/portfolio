@@ -77,7 +77,7 @@ React, Vue, jQuery, Bootstrap, Tailwind CSS 같은 외부 라이브러리는 쓰
 portfolio/
 ├── index.html              # 메인 페이지 (Hero, About, Skills, Projects, Contact, Footer)
 ├── css/
-│   └── style.css           # 전체 스타일 (변수 → 기본 → 섹션별 → 태블릿 → 데스크톱 순서)
+│   └── styles.css          # 전체 스타일 (변수 → 기본 → 섹션별 → 태블릿 → 데스크톱 순서)
 ├── js/
 │   └── app.js              # 모든 동작 (다크 모드, 네비, 애니메이션, GitHub API, 폼)
 ├── images/
@@ -88,7 +88,7 @@ portfolio/
 └── README.md
 ```
 
-- **HTML · CSS · JS 분리**: 구조는 `index.html`, 모양은 `css/style.css`, 동작은 `js/app.js` 한 파일에 담았어요.
+- **HTML · CSS · JS 분리**: 구조는 `index.html`, 모양은 `css/styles.css`, 동작은 `js/app.js` 한 파일에 담았어요. 세 파일은 `index.html`의 `<link>`와 `<script defer>`로만 연결돼요.
 - `js/app.js`는 `<head>`에서 **`defer`**로 연결했어요. HTML을 끝까지 읽은 다음 실행되기 때문에 `querySelector`로 요소를 바로 찾을 수 있어요.
 - `app.js` 안은 기능별 **init 함수 5개**로 나눴고, 맨 아래에서 차례로 실행해요. 함수로 감싸서 기능끼리 변수 이름(`state` 등)이 섞이지 않아요.
 
@@ -117,7 +117,7 @@ portfolio/
 
 ### 프로젝트 기본 구성
 - [x] `index.html`, `css/`, `js/`, `images/` 역할 분리
-- [x] 외부 스타일시트(`css/style.css`)와 JavaScript 파일(`js/app.js`)을 HTML에 연결
+- [x] 외부 스타일시트(`css/styles.css`)와 JavaScript 파일(`js/app.js`)을 HTML에 연결
 - [x] VS Code + Live Server 개발 환경 (`.vscode/extensions.json`에 Live Server 권장 등록)
 
 ### HTML 구조 (시맨틱 마크업)
@@ -128,7 +128,7 @@ portfolio/
 - [x] 폼 `<label for="...">` ↔ `<input id="...">` 연결
 
 ### CSS 스타일링
-- [x] 외부 스타일시트 `css/style.css`
+- [x] 외부 스타일시트 `css/styles.css`
 - [x] `:root`에 색상·폰트·간격·그림자 변수 정의
 - [x] `[data-theme="dark"]`에 다크 모드 변수 별도 정의
 - [x] 네비게이션: Flexbox (로고 왼쪽, 메뉴 오른쪽)
@@ -197,13 +197,23 @@ portfolio/
 | 스크롤 탑 버튼이 나타나는 스크롤 위치 | **300px** | `js/app.js` → `initNavigation()`의 `SCROLL_TOP_THRESHOLD` |
 | 네비게이션 배경이 바뀌는 스크롤 위치 | **60px** | `js/app.js` → `initNavigation()`의 `NAV_SCROLL_THRESHOLD` |
 | Intersection Observer 임계값 | **0.2** (요소가 20% 보이면 애니메이션) | `js/app.js` → `initAnimations()`의 `REVEAL_THRESHOLD` |
-| 브레이크포인트 | **768px**(태블릿), **1024px**(데스크톱) | `css/style.css` 15·16번 영역 |
+| 브레이크포인트 | **768px**(태블릿), **1024px**(데스크톱) | `css/styles.css` 15·16번 영역 |
 
 ---
 
 ## 반응형 설계: 모바일 퍼스트
 
+> **한 줄 요약:** viewport 메타 태그가 "화면 폭 = 기기 폭"으로 맞춰 주면, 그 폭이 768px 이상일 때 태블릿 규칙이, 1024px 이상일 때 데스크톱 규칙이 기본(모바일) 스타일 위에 더해져요.
+>
+> **모바일 퍼스트의 장점 한 문장:** 가장 작은 화면을 기본으로 두고 넓어질 때만 규칙을 더하니, 휴대폰은 꼭 필요한 스타일만 읽고(성능) CSS는 위에서 아래로 한 방향으로만 읽으면 돼요(진입점 단순화).
+
 `<meta name="viewport" content="width=device-width, initial-scale=1.0">`로 기기 폭을 기준으로 잡고, CSS의 **기본 스타일은 가장 좁은 휴대폰 화면**에 맞춰 썼어요. 화면이 넓어질 때만 `@media (min-width: 768px)`, `@media (min-width: 1024px)`로 규칙을 **덧붙입니다**.
+
+| 기기 폭 | 적용되는 규칙 |
+| --- | --- |
+| 767px 이하 | 기본 스타일만 (1열, 햄버거 메뉴) |
+| 768px ~ 1023px | 기본 + `@media (min-width: 768px)` |
+| 1024px 이상 | 기본 + 768px 규칙 + `@media (min-width: 1024px)` |
 
 ### 왜 모바일 퍼스트로 했나
 
@@ -235,6 +245,9 @@ portfolio/
 
 기준은 **"한 줄로 흐르면 Flexbox(1차원), 행과 열의 칸이 있으면 Grid(2차원)"** 예요.
 
+- **유연성 차이:** Flexbox는 **내용 크기가 자리를 정해요.** 칩 글자가 길면 그 칩이 넓어지고, 넘치면 다음 줄로 흘러가요. Grid는 **틀이 자리를 정해요.** 카드 내용이 달라도 같은 줄의 카드는 같은 폭·같은 높이로 맞춰져요.
+- 그래서 개수와 길이가 제각각인 것(메뉴, 칩, 버튼)은 Flexbox, 줄을 맞춰야 보기 좋은 것(카드 목록, 사진|글 같은 두 칸 배치)은 Grid를 골랐어요.
+
 | 영역 | 선택 | 선택 근거 |
 | --- | --- | --- |
 | 네비게이션 | Flexbox | 로고·메뉴·버튼이 한 줄. `justify-content: space-between` 하나로 양 끝 정렬 |
@@ -262,6 +275,18 @@ portfolio/
 | 움직임 | `--transition` | 버튼·카드·메뉴의 전환 속도 |
 
 브레이크포인트에서는 `--gutter`, `--header-height`, `--fs-xl` 같은 변수 값만 바꿔서, 그 변수를 쓰는 모든 곳이 한 번에 바뀌게 했어요.
+
+```css
+/* 카드 하나에 색·간격·모서리·그림자·움직임 변수를 모두 씀 */
+.card {
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-print);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-print-hover); }
+```
 
 ---
 
@@ -304,6 +329,8 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
 
 ### setState와 render를 나눈 이유
 
+> **한 줄 요약:** 상태를 한 곳(state 객체)에서만 바꾸고 화면은 render 한 곳에서만 바꾸니, 어떤 경로로 기능을 써도 화면이 항상 같은 규칙으로 일관되게 그려져요.
+
 - **화면을 바꾸는 곳이 한 군데뿐이에요.** 이벤트 핸들러는 DOM을 직접 건드리지 않고 상태만 바꿔요. 예를 들어 메뉴는 링크 클릭·Esc·화면 넓힘 세 곳에서 닫히는데, 셋 다 `setMenuOpen(false)`만 부르고 실제 클래스·`aria-expanded` 변경은 `renderMenu()` 한 곳에서 해요. 한 곳을 빠뜨려서 화면이 어긋나는 일이 없어요.
 - **화면이 왜 이렇게 보이는지 상태만 보면 알아요.** 디버깅할 때 상태 객체 하나만 확인하면 돼요.
 - **새 객체로 바꿔요.** `{ ...state, ...nextState }`로 이전 상태를 직접 고치지 않고 바뀐 부분만 덮어쓴 새 객체를 만들어요. React의 `setState`도 같은 방식이에요.
@@ -323,6 +350,11 @@ button.addEventListener('click', () => setState({ ... }));  // 이벤트 → 상
 
 **다크 모드** (`themeState.theme`)
 
+첫 테마를 정하는 우선순위:
+1. **localStorage에 저장된 값**이 있으면 그 값 (사용자가 토글을 한 번이라도 누른 적이 있음)
+2. 없으면 **시스템 설정**(`prefers-color-scheme`)
+3. 시스템 설정이 바뀌는 것은 **저장된 값이 없을 때만** 따라가요. 사용자가 직접 고른 테마를 시스템이 덮어쓰지 않게요.
+
 ```
 처음 방문: localStorage 값 → 없으면 시스템 설정(prefers-color-scheme)
 light ──[토글 클릭]──▶ dark ──[토글 클릭]──▶ light      (클릭할 때마다 localStorage 저장)
@@ -337,6 +369,15 @@ loading ──┼──▶ empty    (응답은 정상인데, 포크를 뺀 내 �
           └──▶ error    (403/429, 404, 그 밖의 서버 오류, 네트워크 끊김)
 error ──[다시 시도 클릭]──▶ loading
 ```
+
+상태별 메시지와 버튼을 한 표로 보면 이래요.
+
+| 상태 | 보이는 메시지 | 버튼 | 버튼을 누르면 |
+| --- | --- | --- | --- |
+| `loading` | 스피너 + "로딩 중..." | 없음 | — |
+| `success` | 카드 리스트 | 언어 필터 버튼 | 그 언어 카드만 표시 (`filter` 상태 변경) |
+| `empty` | "표시할 프로젝트가 없습니다." | 없음 | — |
+| `error` | "프로젝트를 불러올 수 없습니다." + 이유 한 줄 | **다시 시도** | `loading`으로 돌아가 API 재요청 |
 
 | 상태 | 들어가는 조건 | 화면 | 빠져나오는 방법 |
 | --- | --- | --- | --- |
@@ -365,6 +406,8 @@ false ──[햄버거 클릭]──▶ true ──[햄버거 클릭 / 메뉴 �
 
 입력하는 도중에 빨간 글씨가 먼저 뜨면 불편해서, 언제 에러를 보여 줄지 규칙을 정했어요.
 
+> **한 줄 요약:** 입력 중에는 숨김 → 칸을 벗어나면(이탈) 그 칸만 표시 → 제출 직후에는 모든 칸을 한꺼번에 표시하고 첫 번째 틀린 칸으로 이동 → 고치는 즉시 사라짐.
+
 | 시점 | 하는 일 |
 | --- | --- |
 | 처음 입력하는 동안 (`input`) | 값과 에러를 계속 다시 계산하지만, **아직 건드리지 않은 칸은 에러를 숨겨요** |
@@ -379,7 +422,7 @@ false ──[햄버거 클릭]──▶ true ──[햄버거 클릭 / 메뉴 �
 
 ## 데이터 변환 단계: API 응답 → 카드
 
-`initProjects()` 안에서 단계마다 맡은 일을 나눴어요.
+`initProjects()` 안에서 단계마다 맡은 일을 나눴어요. **배열 변환**(`filter`로 거르기)과 **카드 생성**(`map` + `createCardHTML`), **화면 반영**(`renderProjects`)을 서로 다른 단계로 분리했어요.
 
 | 단계 | 코드 | 책임 |
 | --- | --- | --- |
@@ -415,6 +458,7 @@ API에서 받은 글자는 `escapeHTML()`로 `< > & " '`를 안전한 글자로 
 - 버튼마다 `addEventListener`를 붙이면, 다시 그릴 때마다 버튼이 새로 생겨서 매번 다시 등록해야 해요. 깜빡하면 버튼이 동작하지 않고, 남아 있는 요소에 중복으로 등록하면 한 번 클릭에 두 번 실행될 수도 있어요.
 - 그래서 **항상 그대로 있는 부모**(`#projects-status`, `#project-filters`)에 **처음 한 번만** 등록했어요. 버튼을 누르면 클릭 이벤트가 부모까지 올라오고(버블링), 부모에서 `event.target.closest('[data-action="retry"]')`, `closest('[data-filter]')`로 어떤 버튼이 눌렸는지 확인해요.
 - 덕분에 필터를 몇 번 바꿔 다시 그려도 리스너는 부모에 1개씩만 있어요.
+- **부모 한 곳에만 등록하는 장점:** 버튼이 몇 개가 되든, 몇 번 다시 그려지든 등록은 처음 한 번으로 끝나서 중복 등록이나 등록 누락이 생길 수 없고, 클릭 처리 코드도 한곳에 모여 있어 고치기 쉬워요.
 
 ```js
 filterBar.addEventListener('click', (event) => {
@@ -432,7 +476,7 @@ filterBar.addEventListener('click', (event) => {
 `div`만 쓰면 브라우저·검색엔진·스크린 리더가 "이 영역이 무엇인지" 알 수 없어요.
 `header`(사이트 머리), `nav`(이동 메뉴), `main`(본문, 페이지에 하나), `section`(제목이 있는 주제 묶음), `article`(혼자 떼어 내도 뜻이 통하는 콘텐츠), `footer`(사이트 꼬리)를 쓰면 구조 자체가 의미를 가집니다.
 
-각 태그가 스크린 리더 사용자에게 주는 이점이에요. 스크린 리더는 이 태그들을 "랜드마크"로 읽어서, 페이지를 처음부터 다 듣지 않고 원하는 곳으로 바로 건너뛸 수 있게 해 줘요.
+각 태그가 스크린 리더 사용자에게 주는 이점이에요. 스크린 리더는 이 태그들을 "랜드마크"로 읽어서, 페이지를 처음부터 다 듣지 않고 원하는 곳으로 바로 건너뛸 수 있게 해 줘요. 맨 위 `header`(배너)부터 `nav`(메뉴), `main`(본문), 맨 아래 `footer`(콘텐츠 정보)까지 페이지 전체가 랜드마크로 나뉘어 있어요.
 
 | 태그 | 스크린 리더에서 | 이 사이트에서 |
 | --- | --- | --- |
@@ -495,6 +539,14 @@ const loadProjects = async () => {
   }
 };
 ```
+단계별로 나누면 이래요.
+
+1. **요청 전** — 상태를 `loading`으로 → 스피너 표시
+2. **요청** — `await fetch(API_URL)`로 응답을 기다림
+3. **응답 확인** — `status`가 403/429면 한도 초과, 404면 사용자 없음, 그 밖에 `!response.ok`면 서버 오류로 보고 `throw`
+4. **응답 처리** — `await response.json()` → 포크 제외 → 1개 이상이면 `success`, 0개면 `empty`
+5. **오류** — 3단계의 `throw`와 네트워크 끊김(`TypeError`)은 모두 `catch`로 와서 `error` → 이유 + 다시 시도 버튼
+
 - `fetch`는 404·403 같은 응답에도 에러를 던지지 않아서 `response.ok`와 `status`를 직접 확인해 `throw` 했어요. 경우별 메시지는 [API 오류 처리](#api-오류-처리) 표에 있어요.
 - "다시 시도" 버튼은 `loadProjects()`를 다시 부를 뿐이에요. 상태가 다시 `loading`이 되면서 화면도 따라 바뀌어요.
 
@@ -503,6 +555,11 @@ const loadProjects = async () => {
 1. **이벤트**: 토글 버튼 `click`
 2. **상태 변경**: `setTheme('dark')` → `themeState = { theme: 'dark' }`, `localStorage`에도 저장
 3. **DOM 업데이트**: `renderTheme()`이 `<html data-theme="dark">`로 바꾸면 CSS의 `[data-theme="dark"]` 변수가 적용되어 페이지 전체 색이 바뀌고, `classList.toggle('dark-mode', true)`로 아이콘이 해 모양으로, 토글 버튼에는 `.active`가 붙음
+
+햄버거 메뉴도 같은 흐름이에요.
+1. **이벤트**: 햄버거 버튼 `click`
+2. **상태 변경**: `setMenuOpen(true)` → `menuState = { isOpen: true }`
+3. **DOM 업데이트**: `renderMenu()`가 메뉴와 버튼에 `classList.toggle('active', true)` → 메뉴가 펼쳐지고 버튼이 X 모양으로, `aria-expanded="true"`, 버튼 이름 "메뉴 닫기"
 
 React에서는 3번을 React가 대신 해 줘요. `const [theme, setTheme] = useState('light')`에서 `setTheme`를 부르면 React가 컴포넌트를 다시 그립니다.
 이 미션에서는 그 "다시 그리기"를 `render` 함수로 직접 만들어 본 셈이에요.
